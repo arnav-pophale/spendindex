@@ -5,17 +5,17 @@ import "./InsightsPanel.css";
 
 const money = n => new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(n);
 const signedMoney = n => `${n > 0 ? "+" : ""}${money(n)}`;
-const tooltip = {background: "#101713", border: "1px solid #375047", borderRadius: 8, color: "#fff"};
+const tooltip = {background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 8, color: "var(--text)"};
 
 function SpendingChart({data, xKey, label}) {
   return <div className="insights-chart" role="img" aria-label={label}>
     <ResponsiveContainer width="100%" height="100%">
       <BarChart data={data} margin={{top: 12, right: 12, left: 6, bottom: 8}}>
-        <CartesianGrid vertical={false} stroke="rgba(130,160,145,.15)" />
-        <XAxis dataKey={xKey} tick={{fill: "#a1b3aa", fontSize: 11}} tickLine={false} axisLine={false} minTickGap={12} />
-        <YAxis tick={{fill: "#a1b3aa", fontSize: 11}} tickLine={false} axisLine={false} tickFormatter={n => `$${n}`} width={65} />
-        <Tooltip contentStyle={tooltip} formatter={value => [money(Number(value)), "Spent"]} cursor={{fill: "rgba(120,160,145,.09)"}} />
-        <Bar dataKey="amount" fill="#37bf89" radius={[4,4,0,0]} maxBarSize={44} />
+        <CartesianGrid vertical={false} stroke="var(--line)" />
+        <XAxis dataKey={xKey} tick={{fill: "var(--muted)", fontSize: 11}} tickLine={false} axisLine={false} minTickGap={12} />
+        <YAxis tick={{fill: "var(--muted)", fontSize: 11}} tickLine={false} axisLine={false} tickFormatter={n => `$${n}`} width={65} />
+        <Tooltip contentStyle={tooltip} itemStyle={{color:"var(--text)"}} formatter={value => [money(Number(value)), "Spent"]} cursor={{fill: "var(--track)"}} />
+        <Bar dataKey="amount" fill="var(--accent)" radius={[4,4,0,0]} maxBarSize={44} />
       </BarChart>
     </ResponsiveContainer>
   </div>;

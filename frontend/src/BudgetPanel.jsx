@@ -2,7 +2,7 @@ import { useState } from "react";
 
 const CATEGORIES = ["Overall", "Food", "Groceries", "Shopping", "Transportation", "Entertainment", "Bills", "Other"];
 const money = value => Number(value).toLocaleString("en-US", { style: "currency", currency: "USD" });
-const field = { padding: "10px", borderRadius: "8px", border: "1px solid #375047", background: "#101713", color: "#fff", minWidth: 0 };
+const field = { padding: "10px", borderRadius: "8px", border: "1px solid var(--line)", background: "var(--surface)", color: "var(--text)", minWidth: 0 };
 export function currentMonthKey() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -57,8 +57,8 @@ export default function BudgetPanel({ budgets, transactions, loading, error, onR
           <button className="add-button" type="submit" disabled={busy || loading || !!error}>{busy ? "Saving…" : existing ? "Update budget" : "Add budget"}</button>
         </form>
         <p style={{ marginTop: 12, opacity: .75 }}>Overall is the total spending limit for the month. Category limits are tracked separately, not added to the overall limit.</p>
-        {message && <p role={failed ? "alert" : "status"} style={{ marginTop: 12, color: failed ? "#ff8585" : "#80e7b1" }}>{message}</p>}
-        {error && <p role="alert" style={{ marginTop: 12, color: "#ff8585" }}>{error} <button type="button" className="small-button" onClick={onRetry}>Retry</button></p>}
+        {message && <p role={failed ? "alert" : "status"} style={{ marginTop: 12, color: failed ? "var(--danger)" : "var(--positive)" }}>{message}</p>}
+        {error && <p role="alert" style={{ marginTop: 12, color: "var(--danger)" }}>{error} <button type="button" className="small-button" onClick={onRetry}>Retry</button></p>}
       </section>
       <section className="panel">
         <div className="panel-heading"><div><p className="eyebrow">TRACKING</p><h3>Budget progress — {month || "Select month"}</h3></div><span>{money(spent("Overall"))} spent</span></div>
@@ -69,10 +69,10 @@ export default function BudgetPanel({ budgets, transactions, loading, error, onR
               const used = spent(budget.category);
               const percent = limit > 0 ? used / limit * 100 : 0;
               const over = used > limit;
-              const color = over ? "#ff7979" : percent >= 80 ? "#e8bc65" : "#00d987";
-              return <div key={budget.id} style={{ border: "1px solid #375047", borderRadius: 10, padding: 16 }}>
+              const color = over ? "var(--danger)" : percent >= 80 ? "var(--accent)" : "var(--positive)";
+              return <div key={budget.id} style={{ border: "1px solid var(--line)", borderRadius: 10, padding: 16 }}>
                 <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}><strong>{budget.category === "Overall" ? "Overall monthly budget" : budget.category}</strong><span>{money(used)} / {money(limit)}</span></div>
-                <div role="progressbar" aria-label={`${budget.category} budget usage`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, Math.round(percent)))} style={{ height: 9, background: "#203028", borderRadius: 5, margin: "12px 0", overflow: "hidden" }}><div style={{ width: `${Math.min(100, Math.max(0, percent))}%`, height: "100%", background: color }} /></div>
+                <div role="progressbar" aria-label={`${budget.category} budget usage`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.max(0, Math.round(percent)))} style={{ height: 9, background: "var(--track)", borderRadius: 5, margin: "12px 0", overflow: "hidden" }}><div style={{ width: `${Math.min(100, Math.max(0, percent))}%`, height: "100%", background: color }} /></div>
                 <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}><span style={{ color }}>{over ? `${money(used - limit)} over budget` : `${money(limit - used)} remaining${percent >= 80 ? " · Near limit" : ""}`} · {percent.toFixed(0)}% used</span><div className="transaction-actions"><button type="button" className="edit-button" disabled={busy} onClick={() => selectCategory(budget.category)}>Edit</button><button type="button" className="delete-button" disabled={busy} onClick={() => remove(budget)}>Delete</button></div></div>
               </div>;
             })}

@@ -6,7 +6,7 @@
 .csv-check input{width:auto;}
 .csv-scroll{overflow:auto;max-height:420px;}
 .csv-scroll table{width:100%;border-collapse:collapse;text-align:left;}
-.csv-scroll th,.csv-scroll td{padding:10px;border-bottom:1px solid rgba(130,160,145,.22);vertical-align:top;}
+.csv-scroll th,.csv-scroll td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;}
 .csv-scroll th{font-size:.85rem;}
-.csv-error{color:#ff9999;}
+.csv-error{color:var(--danger);}
 .csv-import button:disabled{opacity:.5;cursor:not-allowed;}

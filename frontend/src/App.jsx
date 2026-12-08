@@ -1,16 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-
 import "./App.css";
 import AuthGate from "./AuthGate";
+import FinancialJournal from "./FinancialJournal";
+import { useTheme, ThemeToggle } from "./theme";
 import BudgetPanel, { currentMonthKey } from "./BudgetPanel";
 import InsightsPanel from "./InsightsPanel";
 import CsvImportPanel from "./CsvImportPanel";
@@ -23,7 +15,7 @@ const PAGES = {
   "Import CSV": "Import transactions from a CSV file.",
 };
 
-function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError }) {
+function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError, theme, onThemeToggle }) {
   const [transactions, setTransactions] = useState([]);
   const [transactionLoading, setTransactionLoading] = useState(true);
   const [transactionError, setTransactionError] = useState("");
@@ -238,50 +230,6 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError }) {
     return totals;
   }, [currentMonthTransactions]);
 
-  const topCategory = useMemo(() => {
-    const categories = Object.entries(categoryTotals);
-
-    if (categories.length === 0) {
-      return ["None", 0];
-    }
-
-    return categories.reduce((highest, current) => {
-      return current[1] > highest[1] ? current : highest;
-    });
-  }, [categoryTotals]);
-
-  const spendingTrend = useMemo(() => {
-    const dailyTotals = {};
-
-    currentMonthTransactions.forEach((transaction) => {
-      const date = transaction.transactionDate;
-
-      if (!dailyTotals[date]) {
-        dailyTotals[date] = 0;
-      }
-
-      dailyTotals[date] += Number(transaction.amount);
-    });
-
-    return Object.entries(dailyTotals)
-      .sort(([dateA], [dateB]) =>
-        dateA.localeCompare(dateB)
-      )
-      .map(([date, dailyAmount]) => {
-        const readableDate = new Date(
-          `${date}T00:00:00`
-        ).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-        });
-
-        return {
-          date: readableDate,
-          amount: Number(dailyAmount.toFixed(2)),
-        };
-      });
-  }, [currentMonthTransactions]);
-
   const sortedTransactions = useMemo(() => {
     return [...transactions].sort((a, b) =>
       (b.transactionDate || "").localeCompare(a.transactionDate || "") ||
@@ -311,34 +259,37 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError }) {
 
   return (
     <div className="app">
-      <aside className="sidebar">
+      <header className="site-header">
+        <div className="header-inner">
         <div className="logo">
-          <div className="logo-icon">$</div>
+          <div className="logo-icon" aria-hidden="true">✦</div>
           <span>SpendWise</span>
         </div>
 
-        <nav>
+        <nav aria-label="Main navigation">
           {Object.keys(PAGES).map((page) => (
             <button
               key={page}
               type="button"
               className={`nav-item${activePage === page ? " active" : ""}`}
               aria-current={activePage === page ? "page" : undefined}
-              onClick={() => setActivePage(page)}
+              onClick={() => {setActivePage(page); window.scrollTo(0, 0);}}
             >
-              {page}
+              {page === "Dashboard" ? "Overview" : page}
             </button>
           ))}
         </nav>
         <div className="account-controls">
-          <span>{account.email}</span>
+          <ThemeToggle theme={theme} onToggle={onThemeToggle} />
+          <span className="account-email" title={account.email}>{account.email}</span>
           <button className="small-button" onClick={onLogout} disabled={logoutBusy}>{logoutBusy ? "Signing out…" : "Sign out"}</button>
           {authError && <p role="alert" className="auth-error">{authError}</p>}
         </div>
-      </aside>
+        </div>
+      </header>
 
       <main className="main">
-        <header className="topbar">
+        {activePage !== "Dashboard" && <header className="topbar">
           <div>
             <p className="eyebrow">
               PERSONAL FINANCE
@@ -354,201 +305,15 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError }) {
               + Add Transaction
             </button>
           )}
-        </header>
+        </header>}
 
-        {activePage === "Dashboard" && (
-          <>
-        <section className="stats-grid">
-          <div className="stat-card">
-            <p>Total Spent</p>
-
-            <h2>
-              ${totalSpent.toFixed(2)}
-            </h2>
-
-            <span>This month</span>
-          </div>
-
-          <div className="stat-card">
-            <p>Monthly Budget</p>
-
-            <h2>
-              {monthlyBudget === null ? (budgetLoading ? "Loading…" : budgetError ? "Unavailable" : "Not set") : `$${monthlyBudget.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-            </h2>
-
-            <span>This month</span>
-          </div>
-
-          <div className="stat-card">
-            <p>Remaining</p>
-
-            <h2>
-              {remaining === null ? "—" : `$${remaining.toFixed(2)}`}
-            </h2>
-
-            <span>
-              {remaining === null ? "Set a monthly budget" : remaining < 0 ? "Over budget" : `${((remaining / monthlyBudget) * 100).toFixed(0)}% remaining`}
-            </span>
-          </div>
-
-          <div className="stat-card">
-            <p>Top Category</p>
-
-            <h2>
-              {topCategory[0]}
-            </h2>
-
-            <span>
-              ${topCategory[1].toFixed(2)} spent
-            </span>
-          </div>
-        </section>
-
-        <section className="dashboard-grid">
-          <div className="panel spending-panel">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">
-                  OVERVIEW
-                </p>
-
-                <h3>
-                  Spending Trend
-                </h3>
-              </div>
-
-              <button className="small-button">
-                This Month
-              </button>
-            </div>
-
-            <div className="real-chart">
-              {spendingTrend.length > 0 ? (
-                <ResponsiveContainer
-                  width="100%"
-                  height="100%"
-                >
-                  <LineChart
-                    data={spendingTrend}
-                    margin={{
-                      top: 20,
-                      right: 25,
-                      left: 0,
-                      bottom: 5,
-                    }}
-                  >
-                    <CartesianGrid
-                      stroke="rgba(0, 255, 123, 0.08)"
-                      vertical={false}
-                    />
-
-                    <XAxis
-                      dataKey="date"
-                      stroke="#536159"
-                      tick={{
-                        fill: "#536159",
-                        fontSize: 11,
-                      }}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-
-                    <YAxis
-                      stroke="#536159"
-                      tick={{
-                        fill: "#536159",
-                        fontSize: 11,
-                      }}
-                      tickLine={false}
-                      axisLine={false}
-                      tickFormatter={(value) =>
-                        `$${value}`
-                      }
-                    />
-
-                    <Tooltip
-                      contentStyle={{
-                        background: "#030604",
-                        border:
-                          "1px solid rgba(0,255,123,0.3)",
-                        borderRadius: "8px",
-                        color: "#ffffff",
-                      }}
-                      labelStyle={{
-                        color: "#00ff7b",
-                      }}
-                      formatter={(value) => [
-                        `$${Number(value).toFixed(2)}`,
-                        "Spent",
-                      ]}
-                    />
-
-                    <Line
-                      type="monotone"
-                      dataKey="amount"
-                      stroke="#00ff7b"
-                      strokeWidth={3}
-                      dot={{
-                        r: 4,
-                        fill: "#00ff7b",
-                        stroke: "#001a0c",
-                        strokeWidth: 2,
-                      }}
-                      activeDot={{
-                        r: 6,
-                        fill: "#00ff7b",
-                      }}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="empty-chart">
-                  Add dated transactions to see your
-                  spending trend.
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="panel category-panel">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">
-                  BREAKDOWN
-                </p>
-
-                <h3>
-                  By Category
-                </h3>
-              </div>
-            </div>
-
-            <div className="category-list">
-              {Object.entries(categoryTotals).map(
-                ([currentCategory, currentAmount]) => (
-                  <div
-                    className="category-row"
-                    key={currentCategory}
-                  >
-                    <span>
-                      {currentCategory}
-                    </span>
-
-                    <strong>
-                      ${currentAmount.toFixed(2)}
-                    </strong>
-                  </div>
-                )
-              )}
-            </div>
-          </div>
-        </section>
-
-          </>
-        )}
+        {activePage === "Dashboard" && <>
+          <div className="journal-toolbar"><span className="eyebrow">THE FINANCIAL JOURNAL</span><button className="add-button" onClick={openAddForm}>+ Add transaction</button></div>
+          <FinancialJournal transactions={transactions} currentMonthTransactions={currentMonthTransactions} totalSpent={totalSpent} categoryTotals={categoryTotals} budgets={budgets} monthlyBudget={monthlyBudget} remaining={remaining} loading={transactionLoading} error={transactionError} budgetLoading={budgetLoading} budgetError={budgetError} onRetry={loadTransactions} onAdd={openAddForm} onNavigate={page=>{setActivePage(page);window.scrollTo(0,0);}} />
+        </>}
 
         {(activePage === "Dashboard" || activePage === "Transactions") && (
-        <section className="panel transactions-panel">
+        <section className={`panel transactions-panel ${activePage === "Dashboard" ? "journal-section" : ""}`}>
           <div className="panel-heading">
             <div>
               <p className="eyebrow">
@@ -561,7 +326,7 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError }) {
             </div>
 
             {activePage === "Dashboard" && (
-              <button className="small-button" onClick={() => setActivePage("Transactions")}>
+              <button className="small-button" onClick={() => {setActivePage("Transactions");window.scrollTo(0,0);}}>
                 View All
               </button>
             )}
@@ -576,7 +341,7 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError }) {
                   placeholder="Search transactions..."
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  style={{ padding: "10px", borderRadius: "8px", border: "1px solid #375047", background: "#101713", color: "#fff" }}
+                  className="filter-field"
                 />
               </label>
               <label style={{ display: "grid", gap: "6px" }}>
@@ -584,7 +349,7 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError }) {
                 <select
                   value={categoryFilter}
                   onChange={(event) => setCategoryFilter(event.target.value)}
-                  style={{ padding: "10px", borderRadius: "8px", border: "1px solid #375047", background: "#101713", color: "#fff" }}
+                  className="filter-field"
                 >
                   <option value="">All categories</option>
                   {availableCategories.map((name) => <option key={name} value={name}>{name}</option>)}
@@ -604,10 +369,10 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError }) {
               <span>Actions</span>
             </div>
 
-            {visibleTransactions.length === 0 && (
+            {transactionLoading ? <p role="status" className="empty-state">Loading transactions…</p> : transactionError ? <p role="alert" className="empty-state">{transactionError} <button className="small-button" onClick={loadTransactions}>Retry</button></p> : visibleTransactions.length === 0 && (
               <p style={{ padding: "20px", textAlign: "center" }}>No transactions found.</p>
             )}
-            {visibleTransactions.map((transaction) => (
+            {!transactionLoading && !transactionError && visibleTransactions.map((transaction) => (
               <div
                 className="transaction-row"
                 key={transaction.id}
@@ -676,7 +441,7 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError }) {
 
       {showForm && (
         <div className="modal-overlay">
-          <div className="transaction-modal">
+          <div className="transaction-modal" role="dialog" aria-modal="true" aria-label={editingId === null ? "Add transaction" : "Edit transaction"}>
             <div className="modal-header">
               <div>
                 <p className="eyebrow">
@@ -693,7 +458,7 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError }) {
               </div>
 
               <button
-                className="close-button"
+                className="close-button" aria-label="Close transaction form"
                 onClick={closeForm}
               >
                 ×
@@ -820,4 +585,4 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError }) {
   );
 }
 
-export default function App() { return <AuthGate Dashboard={Dashboard} />; }
+export default function App() { const [theme, toggleTheme] = useTheme(); return <AuthGate Dashboard={Dashboard} theme={theme} onThemeToggle={toggleTheme} />; }

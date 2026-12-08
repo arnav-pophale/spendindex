@@ -1,8 +1,9 @@
 import { useEffect, useState, useRef } from "react";
 import { request, accountClient } from "./api";
 import "./AuthGate.css";
+import { ThemeToggle } from "./theme";
 
-function AuthForm({ onLogin }) {
+function AuthForm({ onLogin, theme, onThemeToggle }) {
   const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,7 +27,7 @@ function AuthForm({ onLogin }) {
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
   return <div className="auth-shell"><section className="panel auth-card">
-    <div className="logo"><div className="logo-icon">$</div><span>SpendWise</span></div>
+    <div className="auth-brand-row"><div className="logo"><div className="logo-icon" aria-hidden="true">✦</div><span>SpendWise</span></div><ThemeToggle theme={theme} onToggle={onThemeToggle}/></div>
     <h1>{register ? "Create an account" : "Welcome back"}</h1>
     <p>Manage your own transactions and budgets.</p>
     <form onSubmit={submit}>
@@ -40,7 +41,7 @@ function AuthForm({ onLogin }) {
     <button className="small-button" disabled={busy} type="button" onClick={()=>{setMode(register?"login":"register");setPassword("");setError("");setNotice("");}}>{register?"Already registered? Sign in":"New here? Create an account"}</button>
   </section></div>;
 }
-export default function AuthGate({ Dashboard }) {
+export default function AuthGate({ Dashboard, theme, onThemeToggle }) {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -69,6 +70,6 @@ export default function AuthGate({ Dashboard }) {
   }
   if (loading) return <div className="auth-shell"><p>Checking session…</p></div>;
   if (!session && error) return <div className="auth-shell"><section className="panel auth-card"><p role="alert">{error}</p><button className="add-button" onClick={check}>Retry</button></section></div>;
-  if (!session) return <AuthForm onLogin={loadSession}/>;
-  return <Dashboard key={session.account.id} account={session.account} apiFetch={session.apiFetch} onLogout={logout} logoutBusy={logoutBusy} authError={error}/>;
+  if (!session) return <AuthForm onLogin={loadSession} theme={theme} onThemeToggle={onThemeToggle}/>;
+  return <Dashboard key={session.account.id} account={session.account} apiFetch={session.apiFetch} onLogout={logout} logoutBusy={logoutBusy} authError={error} theme={theme} onThemeToggle={onThemeToggle}/>;
 }
