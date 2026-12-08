@@ -1,0 +1,12 @@
+.csv-import {display:grid;gap:16px;min-width:0;}
+.csv-import p:not(.eyebrow){margin:10px 0;line-height:1.5;}
+.csv-controls{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:16px 0;}
+.csv-controls label{display:grid;gap:6px;max-width:100%;}
+.csv-check{display:flex;align-items:center;gap:8px;margin:14px 0;}
+.csv-check input{width:auto;}
+.csv-scroll{overflow:auto;max-height:420px;}
+.csv-scroll table{width:100%;border-collapse:collapse;text-align:left;}
+.csv-scroll th,.csv-scroll td{padding:10px;border-bottom:1px solid rgba(130,160,145,.22);vertical-align:top;}
+.csv-scroll th{font-size:.85rem;}
+.csv-error{color:#ff9999;}
+.csv-import button:disabled{opacity:.5;cursor:not-allowed;}

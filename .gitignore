@@ -1,0 +1,32 @@
+
+# macOS
+.DS_Store
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Backend build files
+backend/target/
+*.class
+
+# Frontend dependencies and build files
+node_modules/
+dist/
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+application.properties
+application-local.properties
+application-local.yml
+application-local.yaml
+*.pem
+*.key
+
+# Logs and database exports
+*.log
+*.dump
+*.bak
