@@ -21,6 +21,14 @@ Explore the platform without creating an account.
 
 ---
 
+[![SpendIndex Financial Dashboard](overview-dark.png)](https://spendindex-production.up.railway.app/demo)
+
+<div align="center">
+  <em>The Heritage financial dashboard — click to explore the interactive demo.</em>
+</div>
+
+---
+
 ## Overview
 
 SpendIndex is a full-stack personal finance analytics platform designed to help users understand their spending patterns, manage budgets, and make more informed financial decisions.
@@ -42,6 +50,42 @@ The custom Heritage interface draws inspiration from editorial financial publica
 | Account Isolation | User-specific financial records and budgets |
 | Demo Mode | Interactive sandbox with synthetic financial data |
 | Adaptive Interface | Responsive layouts with light and dark themes |
+
+## Interface Preview
+
+All screenshots feature synthetic financial data from the interactive demonstration environment.
+
+### Transaction Management
+
+Search, filter, create, edit, and manage individual financial transactions through a unified interface.
+
+![Transaction Management](transactions.png)
+
+### Budget Management
+
+Set monthly spending limits and track overall and category-specific budget utilization.
+
+![Budget Management](budgets.png)
+
+### Spending Insights
+
+Explore historical spending trends, daily activity, monthly comparisons, and financial summaries.
+
+![Spending Insights](insights.png)
+
+### CSV Import
+
+Import up to 500 transaction records at a time using a structured CSV format.
+
+![CSV Import](import-csv.png)
+
+### Heritage Light Theme
+
+An alternative light theme preserves the editorial design language through warm ivory backgrounds, deep-green typography, and bronze accents.
+
+![Heritage Light Theme](overview-light.png)
+
+---
 
 ## Interactive Demo
 
@@ -66,14 +110,24 @@ This architecture allows visitors to experience the platform immediately while m
 flowchart TD
     A[User Browser] --> B[React Frontend]
     B --> C{Application Mode}
-    C -->|Authenticated| D[Spring Boot REST API]
+    C -->|Authenticated| D[Spring Security]
     C -->|Demo| E[Isolated Demo Data Client]
-    D --> F[Spring Security]
+    D --> F[Spring Boot REST API]
     F --> G[Service Layer]
     G --> H[Spring Data JPA]
     H --> I[(PostgreSQL)]
     G --> J[Brevo Transactional Email API]
     E --> K[Browser Memory]
+
+    classDef heritage fill:#18281E,stroke:#CDB78C,color:#F2E8D5,stroke-width:1.5px;
+    classDef champagne fill:#CDB78C,stroke:#A78B53,color:#142219,stroke-width:1.5px;
+    classDef storage fill:#24392B,stroke:#CDB78C,color:#F2E8D5,stroke-width:2px;
+
+    class A,B,D,E,F,G,H heritage;
+    class C,J champagne;
+    class I,K storage;
+
+    linkStyle default stroke:#CDB78C,stroke-width:1.5px;
 ```
 
 The production application uses a single-origin deployment in which Spring Boot serves the compiled React frontend and exposes the backend REST API.
@@ -131,6 +185,12 @@ spendindex/
 ├── Dockerfile
 ├── railway.toml
 ├── LAUNCH-CHECKLIST.md
+├── overview-dark.png
+├── overview-light.png
+├── transactions.png
+├── budgets.png
+├── insights.png
+├── import-csv.png
 └── README.md
 ```
 
@@ -169,6 +229,8 @@ http://localhost:5173/demo
 
 Configure the local PostgreSQL database and required environment variables before starting Spring Boot.
 
+From the repository root:
+
 ```bash
 cd backend
 ./mvnw spring-boot:run
@@ -193,26 +255,31 @@ node --test tests/demoClient.test.mjs
 
 Verified development results:
 
-- Backend application context test: 1/1 passed
-- Demo data-layer tests: 4/4 passed
-- Frontend production build: successful
-- Backend Maven build: successful
+| Check | Result |
+|---|---|
+| Backend application context test | 1/1 passed |
+| Demo data-layer tests | 4/4 passed |
+| Frontend production build | Successful |
+| Backend Maven build | Successful |
+
+The demo tests cover synthetic data consistency, transaction operations, budget operations, CSV imports, state isolation, and rejection of invalid data.
 
 ## Deployment
 
 SpendIndex is deployed on Railway using a Docker-based application service connected to a cloud-hosted PostgreSQL database.
 
-**Live Application:**  
-https://spendindex-production.up.railway.app
+| Environment | URL |
+|---|---|
+| Live Application | [Open SpendIndex](https://spendindex-production.up.railway.app) |
+| Interactive Demo | [Explore Demo Mode](https://spendindex-production.up.railway.app/demo) |
 
-**Interactive Demo:**  
-https://spendindex-production.up.railway.app/demo
+The application is hosted independently of the local development environment. Hosting availability is subject to Railway's resource limits.
 
 ## Project Status
 
 Initial deployment completed in December 2026.
 
-SpendIndex is an independent engineering portfolio project. Visitors should use synthetic financial data rather than sensitive personal financial information.
+SpendIndex is an independent engineering portfolio project. Visitors should use synthetic financial data rather than sensitive personal financial information. The application is not intended for regulated financial services.
 
 ---
 
