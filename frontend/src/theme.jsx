@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-const KEY = 'spendwise-heritage-theme';
+const KEY = 'spendindex-heritage-theme';
 export function useTheme() {
-  const [theme,setTheme] = useState(()=>{try {return localStorage.getItem(KEY)==='light'?'light':'dark';}catch{return 'dark';}});
+  const [theme,setTheme] = useState(()=>{try {return (localStorage.getItem(KEY) ?? localStorage.getItem('spendwise-heritage-theme'))==='light'?'light':'dark';}catch{return 'dark';}});
   useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem(KEY,theme);}catch{/* Theme still works in memory. */}},[theme]);
   return [theme,()=>setTheme(previous=>previous==='dark'?'light':'dark')];
 }

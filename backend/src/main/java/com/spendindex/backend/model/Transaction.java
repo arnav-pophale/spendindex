@@ -1,4 +1,4 @@
-package com.spendwise.backend.model;
+package com.spendindex.backend.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,6 +10,8 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Digits;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,14 +28,17 @@ public class Transaction {
     private Long userId;
     public void assignOwner(Long ownerId) { this.userId = ownerId; }
 
-    @NotBlank
+    @NotBlank @Size(max = 100)
+    @Column(length = 100)
     private String merchant;
 
     @NotNull
-    @Positive
+    @Positive @Digits(integer = 8, fraction = 2)
+    @Column(precision = 10, scale = 2)
     private BigDecimal amount;
 
-    @NotBlank
+    @NotBlank @Size(max = 100)
+    @Column(length = 100)
     private String category;
 
     @NotNull

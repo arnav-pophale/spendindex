@@ -1,6 +1,6 @@
-package com.spendwise.backend.repository;
+package com.spendindex.backend.repository;
 
-import com.spendwise.backend.model.Budget;
+import com.spendindex.backend.model.Budget;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.List;

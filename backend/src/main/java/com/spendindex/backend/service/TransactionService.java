@@ -1,6 +1,6 @@
-package com.spendwise.backend.service;
-import com.spendwise.backend.model.Transaction;
-import com.spendwise.backend.repository.TransactionRepository;
+package com.spendindex.backend.service;
+import com.spendindex.backend.model.Transaction;
+import com.spendindex.backend.repository.TransactionRepository;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

@@ -1,5 +1,5 @@
-package com.spendwise.backend.repository;
-import com.spendwise.backend.model.Transaction;
+package com.spendindex.backend.repository;
+import com.spendindex.backend.model.Transaction;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;

@@ -263,7 +263,7 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError, theme, 
         <div className="header-inner">
         <div className="logo">
           <div className="logo-icon" aria-hidden="true">✦</div>
-          <span>SpendWise</span>
+          <span>SpendIndex</span>
         </div>
 
         <nav aria-label="Main navigation">

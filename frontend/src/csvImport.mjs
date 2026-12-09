@@ -46,7 +46,7 @@ export function previewCSV(text, existing = []) {
     const amount = Number(rawAmount);
     const errors = [];
     if (record.length !== 4) errors.push('Expected four fields');
-    if (!merchant || merchant.length > 255) errors.push('Merchant must be 1–255 characters');
+    if (!merchant || merchant.length > 100) errors.push('Merchant must be 1–100 characters');
     if (!/^\d{1,8}(\.\d{1,2})?$/.test(rawAmount) || !(amount > 0)) errors.push('Amount must be positive, at most 8 whole digits and 2 decimals');
     if (!category) errors.push('Unknown category');
     if (!validDate(date)) errors.push('Use a valid YYYY-MM-DD date');

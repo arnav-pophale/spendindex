@@ -1,7 +1,7 @@
-package com.spendwise.backend.controller;
-import com.spendwise.backend.model.Budget;
-import com.spendwise.backend.service.BudgetService;
-import com.spendwise.backend.service.RequestOwner;
+package com.spendindex.backend.controller;
+import com.spendindex.backend.model.Budget;
+import com.spendindex.backend.service.BudgetService;
+import com.spendindex.backend.service.RequestOwner;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.security.Principal;

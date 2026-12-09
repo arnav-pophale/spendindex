@@ -1,4 +1,4 @@
-package com.spendwise.backend.model;
+package com.spendindex.backend.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;

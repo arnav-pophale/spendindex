@@ -1,7 +1,7 @@
-package com.spendwise.backend.service;
+package com.spendindex.backend.service;
 
-import com.spendwise.backend.model.Budget;
-import com.spendwise.backend.repository.BudgetRepository;
+import com.spendindex.backend.model.Budget;
+import com.spendindex.backend.repository.BudgetRepository;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;

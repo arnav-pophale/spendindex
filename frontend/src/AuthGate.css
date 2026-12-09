@@ -8,3 +8,7 @@
 .auth-card input{width:100%;}
 .auth-card .auth-error{color:var(--danger);overflow-wrap:anywhere;}
 @media(max-width:500px){.auth-shell{padding:18px;}.auth-card{padding:25px;}}
+
+.auth-links{display:grid;gap:12px;justify-items:stretch;}
+.auth-links .text-button{min-height:38px;text-align:center;}
+.auth-disclaimer{color:var(--muted);font-size:12px;line-height:1.5;}

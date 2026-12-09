@@ -1,4 +1,4 @@
-package com.spendwise.backend.service;
+package com.spendindex.backend.service;
 import java.security.Principal;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;

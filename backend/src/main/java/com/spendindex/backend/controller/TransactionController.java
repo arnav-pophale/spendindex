@@ -1,7 +1,7 @@
-package com.spendwise.backend.controller;
-import com.spendwise.backend.model.Transaction;
-import com.spendwise.backend.service.TransactionService;
-import com.spendwise.backend.service.RequestOwner;
+package com.spendindex.backend.controller;
+import com.spendindex.backend.model.Transaction;
+import com.spendindex.backend.service.TransactionService;
+import com.spendindex.backend.service.RequestOwner;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.security.Principal;
@@ -13,7 +13,7 @@ public class TransactionController {
     private final TransactionService service;
     private final RequestOwner owner;
     public TransactionController(TransactionService service, RequestOwner owner) { this.service = service; this.owner = owner; }
-    @GetMapping("/hello") public String hello() { return "SpendWise backend is running"; }
+    @GetMapping("/hello") public String hello() { return "SpendIndex backend is running"; }
     @GetMapping("/transactions")
     public List<Transaction> getTransactions(Principal principal, @RequestHeader(value="X-Account-Id", required=false) String expected) {
         return service.getAllTransactions(owner.get(principal, expected));

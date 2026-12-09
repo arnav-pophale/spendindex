@@ -12,12 +12,12 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.spendwise</groupId>
-    <artifactId>backend</artifactId>
+    <groupId>com.spendindex</groupId>
+    <artifactId>spendindex-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
 
-    <name>backend</name>
-    <description>backend</description>
+    <name>SpendIndex Backend</name>
+    <description>Personal finance analytics platform</description>
 
     <properties>
         <java.version>21</java.version>

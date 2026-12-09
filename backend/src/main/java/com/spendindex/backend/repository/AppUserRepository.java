@@ -1,5 +1,5 @@
-package com.spendwise.backend.repository;
-import com.spendwise.backend.model.AppUser;
+package com.spendindex.backend.repository;
+import com.spendindex.backend.model.AppUser;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 public interface AppUserRepository extends JpaRepository<AppUser, Long> {
