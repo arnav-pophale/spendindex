@@ -1,0 +1,20 @@
+/* Heritage colors and type are inherited in both themes. */
+.demo-link { display: inline-flex; align-items:center; justify-content:center; text-decoration:none; white-space:nowrap; }
+.demo-link:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+.auth-demo-entry { border-top:1px solid var(--line); padding-top:22px; display:grid; gap:12px; }
+.auth-demo-entry .eyebrow { color:var(--accent); }
+.auth-demo-entry .add-button { width:100%; text-align:center; }
+.demo-ribbon { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:18px; padding:19px 24px; margin-bottom:28px; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:4px; background:var(--surface-subtle); }
+.demo-ribbon-copy { display:grid; gap:4px; flex:1 1 300px; }
+.demo-ribbon .eyebrow { color:var(--accent); }
+.demo-ribbon p { color:var(--muted); margin:0; }
+.demo-ribbon-actions { display:flex; gap:10px; flex-wrap:wrap; }
+.demo-showcase .journal-hero { background:radial-gradient(ellipse at 50% 17%, var(--surface-subtle), transparent 64%); animation:demo-reveal 500ms ease-out both; }
+.demo-showcase .journal-total { color:var(--accent); }
+.demo-showcase .journal-hero .journal-caption { max-width:700px; margin-inline:auto; }
+.demo-empty-invite { margin:20px auto 0; display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:12px; }
+@keyframes demo-reveal { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+@media(prefers-reduced-motion:reduce) { .demo-showcase .journal-hero { animation:none; } }
+@media(max-width:700px) { .demo-ribbon { padding:16px; gap:14px; } .demo-ribbon-actions { width:100%; } .demo-ribbon-actions > * { flex:1; } .account-controls .demo-link { white-space:normal; } }
+
+@media(max-width:1500px) { .header-inner:has(.demo-link) { flex-wrap:wrap; } .header-inner:has(.demo-link) nav { order:3; width:100%; overflow-x:auto; min-height:48px; } .header-inner:has(.demo-link) .account-controls { margin-left:auto; } }

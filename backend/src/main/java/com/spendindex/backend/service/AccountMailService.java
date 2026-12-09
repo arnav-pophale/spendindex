@@ -92,7 +92,11 @@ public class AccountMailService {
             // Permit retry after a delivery failure without overwriting a newer token.
             jdbc.update("UPDATE app_users SET email_token_hash=NULL,email_token_purpose=NULL,email_token_expires=NULL,email_token_sent=NULL WHERE email=? AND email_token_hash=?",email,hash(token));
             // Do not expose mail provider internals or reveal account existence to the requester.
-            org.slf4j.LoggerFactory.getLogger(AccountMailService.class).warn("Account email could not be sent; check mail configuration and delivery logs.");
+            org.slf4j.LoggerFactory.getLogger(AccountMailService.class).warn("Brevo failure: type={}, cause={}, status={}",
+    ex.getClass().getSimpleName(),
+    ex.getMostSpecificCause().getClass().getName(),
+    ex instanceof org.springframework.web.client.RestClientResponseException r
+        ? r.getStatusCode().value() : "N/A");
         }
     }
     public void finish(String token, String password, boolean reset) {

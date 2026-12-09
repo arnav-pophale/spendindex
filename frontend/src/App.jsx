@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
 import AuthGate from "./AuthGate";
+import DemoMode from "./DemoMode";
 import FinancialJournal from "./FinancialJournal";
 import { useTheme, ThemeToggle } from "./theme";
 import BudgetPanel, { currentMonthKey } from "./BudgetPanel";
@@ -15,7 +16,7 @@ const PAGES = {
   "Import CSV": "Import transactions from a CSV file.",
 };
 
-function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError, theme, onThemeToggle }) {
+function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError, theme, onThemeToggle, demoMode = false, onDemoReset }) {
   const [transactions, setTransactions] = useState([]);
   const [transactionLoading, setTransactionLoading] = useState(true);
   const [transactionError, setTransactionError] = useState("");
@@ -258,7 +259,7 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError, theme, 
   const remaining = monthlyBudget === null ? null : monthlyBudget - totalSpent;
 
   return (
-    <div className="app">
+    <div className={`app${demoMode ? " demo-showcase" : ""}`}>
       <header className="site-header">
         <div className="header-inner">
         <div className="logo">
@@ -281,14 +282,21 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError, theme, 
         </nav>
         <div className="account-controls">
           <ThemeToggle theme={theme} onToggle={onThemeToggle} />
-          <span className="account-email" title={account.email}>{account.email}</span>
-          <button className="small-button" onClick={onLogout} disabled={logoutBusy}>{logoutBusy ? "Signing out…" : "Sign out"}</button>
+          {demoMode ? <a className="small-button demo-link" href="/">Exit demo</a> : <>
+            <a className="small-button demo-link" href="/demo">Demo Mode</a>
+            <span className="account-email" title={account.email}>{account.email}</span>
+            <button className="small-button" onClick={onLogout} disabled={logoutBusy}>{logoutBusy ? "Signing out…" : "Sign out"}</button>
+          </>}
           {authError && <p role="alert" className="auth-error">{authError}</p>}
         </div>
         </div>
       </header>
 
       <main className="main">
+        {demoMode && <aside className="demo-ribbon" aria-label="Demo Mode information">
+          <div className="demo-ribbon-copy"><span className="eyebrow">✦ Demo Mode · Six months of sample data</span><p>Explore freely. Add, edit, delete or import sample expenses. Changes stay in this tab’s memory and reset on refresh. Use fictional data only.</p></div>
+          <div className="demo-ribbon-actions"><button type="button" className="small-button" onClick={onDemoReset}>Reset demo</button><a className="add-button demo-link" href="/">Open real account ↗</a></div>
+        </aside>}
         {activePage !== "Dashboard" && <header className="topbar">
           <div>
             <p className="eyebrow">
@@ -309,7 +317,7 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError, theme, 
 
         {activePage === "Dashboard" && <>
           <div className="journal-toolbar"><span className="eyebrow">THE FINANCIAL JOURNAL</span><button className="add-button" onClick={openAddForm}>+ Add transaction</button></div>
-          <FinancialJournal transactions={transactions} currentMonthTransactions={currentMonthTransactions} totalSpent={totalSpent} categoryTotals={categoryTotals} budgets={budgets} monthlyBudget={monthlyBudget} remaining={remaining} loading={transactionLoading} error={transactionError} budgetLoading={budgetLoading} budgetError={budgetError} onRetry={loadTransactions} onAdd={openAddForm} onNavigate={page=>{setActivePage(page);window.scrollTo(0,0);}} />
+          <FinancialJournal demoMode={demoMode} transactions={transactions} currentMonthTransactions={currentMonthTransactions} totalSpent={totalSpent} categoryTotals={categoryTotals} budgets={budgets} monthlyBudget={monthlyBudget} remaining={remaining} loading={transactionLoading} error={transactionError} budgetLoading={budgetLoading} budgetError={budgetError} onRetry={loadTransactions} onAdd={openAddForm} onNavigate={page=>{setActivePage(page);window.scrollTo(0,0);}} />
         </>}
 
         {(activePage === "Dashboard" || activePage === "Transactions") && (
@@ -585,4 +593,11 @@ function Dashboard({ account, apiFetch, onLogout, logoutBusy, authError, theme, 
   );
 }
 
-export default function App() { const [theme, toggleTheme] = useTheme(); return <AuthGate Dashboard={Dashboard} theme={theme} onThemeToggle={toggleTheme} />; }
+export default function App() {
+  const [theme, toggleTheme] = useTheme();
+  // The demo branch never mounts AuthGate or calls the real account API.
+  if (window.location.pathname === "/demo" || window.location.pathname === "/demo/") {
+    return <DemoMode Dashboard={Dashboard} theme={theme} onThemeToggle={toggleTheme} />;
+  }
+  return <AuthGate Dashboard={Dashboard} theme={theme} onThemeToggle={toggleTheme} />;
+}

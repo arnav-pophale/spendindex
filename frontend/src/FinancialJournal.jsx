@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { CATEGORY_COLORS, demoSeries, demoTotal, money, monthSeries } from './heritageData.mjs';
+import { CATEGORY_COLORS, money, monthSeries } from './heritageData.mjs';
 import { currentMonthKey } from './BudgetPanel';
 
 function formatAxis(value) { return value >= 1000 ? `$${Number((value/1000).toFixed(1))}k` : `$${value}`; }
@@ -8,7 +8,7 @@ function SpendingChart({ data, sample, month }) {
   const gradientId = `journal-${useId().replace(/[^a-zA-Z0-9_-]/g,'')}`;
   const maxDay = data.at(-1)?.day || 1;
   const ticks = [...new Set([0, Math.round(maxDay/4), Math.round(maxDay/2), Math.round(maxDay*3/4), maxDay])];
-  const label = day => day===0 ? 'Start' : sample ? `Day ${day}` : `${month} ${day}`;
+  const label = day => day===0 ? 'Start' : `${month} ${day}`;
   return <div className="journal-chart" aria-label={sample?'Illustrative cumulative spending chart':'Cumulative spending chart'}>
     <ResponsiveContainer width="100%" height="100%">
       <AreaChart data={data} margin={{top:16,right:20,bottom:8,left:0}}>
@@ -23,32 +23,33 @@ function SpendingChart({ data, sample, month }) {
   </div>;
 }
 
-export default function FinancialJournal({transactions,currentMonthTransactions,totalSpent,categoryTotals,budgets,monthlyBudget,remaining,loading,error,budgetLoading,budgetError,onRetry,onAdd,onNavigate}) {
+export default function FinancialJournal({demoMode=false,transactions,currentMonthTransactions,totalSpent,categoryTotals,budgets,monthlyBudget,remaining,loading,error,budgetLoading,budgetError,onRetry,onAdd,onNavigate}) {
   const now = new Date();
   const month = now.toLocaleDateString('en-US',{month:'long'});
   const period = now.toLocaleDateString('en-US',{month:'long',year:'numeric'});
-  const sample = !loading && !error && transactions.length===0;
-  const data = sample ? demoSeries : monthSeries(currentMonthTransactions,now);
+  const empty = !loading && !error && transactions.length===0;
+  const data = monthSeries(currentMonthTransactions,now);
   const categories = Object.entries(categoryTotals).sort((a,b)=>b[1]-a[1]);
   const monthBudgets = budgets.filter(b=>b.month===currentMonthKey());
   return <>
     <section className="journal-hero" aria-labelledby="journal-heading">
-      <div className="journal-period"><span className="ornament" aria-hidden="true">✦</span><span>{sample?'Illustrative preview':period}</span><span className="ornament" aria-hidden="true">✦</span></div>
-      <h1 id="journal-heading">Your month in review.</h1>
-      <p className="journal-caption">{sample?'Example monthly spending':'Total recorded spending this month'}</p>
-      <div className="journal-total">{loading?'—':error?'—':money(sample?demoTotal:totalSpent)}</div>
-      {sample ? <div className="demo-notice">Sample data only · Your account is empty. <button className="text-button" onClick={onAdd}>Add your first transaction <span aria-hidden="true">↗</span></button></div> : <p className="journal-caption">{loading?'Loading your transactions…':error?'Spending data unavailable.':`${currentMonthTransactions.length} recorded transaction${currentMonthTransactions.length===1?'':'s'} in ${month}`}</p>}
+      <div className="journal-period"><span className="ornament" aria-hidden="true">✦</span><span>{period}</span><span className="ornament" aria-hidden="true">✦</span></div>
+      <h1 id="journal-heading">{demoMode ? "A clearer picture of your money." : "Your month in review."}</h1>
+      <p className="journal-caption">{demoMode?'Sample spending this month':'Total recorded spending this month'}</p>
+      <div className="journal-total">{loading?'—':error?'—':money(totalSpent)}</div>
+      <p className="journal-caption">{loading?'Loading your transactions…':error?'Spending data unavailable.':`${currentMonthTransactions.length} ${demoMode?'sample':'recorded'} transaction${currentMonthTransactions.length===1?'':'s'} in ${month}`}</p>
+      {empty && !demoMode && <div className="demo-empty-invite"><button className="add-button" onClick={onAdd}>Add your first transaction</button><a className="small-button demo-link" href="/demo">Explore Demo Mode ↗</a></div>}
       {error ? <div className="chart-message" role="alert">{error} <button className="small-button" onClick={onRetry}>Retry</button></div> : loading ? <div className="chart-message" role="status">Loading your spending history…</div> : <>
-        <div className="chart-label"><span>{sample?'Example cumulative spending':'Cumulative spending'}</span><span>{sample?'Illustrative 30-day period':period}</span></div>
-        <SpendingChart data={data} sample={sample} month={month.slice(0,3)}/>
+        <div className="chart-label"><span>{demoMode?'Sample cumulative spending':'Cumulative spending'}</span><span>{period}</span></div>
+        <SpendingChart data={data} sample={demoMode} month={month.slice(0,3)}/>
       </>}
     </section>
-    <section className="journal-summary" aria-label="Your actual account summary">
-      <p className="eyebrow">{sample?'YOUR ACTUAL ACCOUNT · NO SAMPLE VALUES':'MONTHLY POSITION'}</p>
+    <section className="journal-summary" aria-label={demoMode?"Sample account summary":"Your actual account summary"}>
+      <p className="eyebrow">{demoMode?'SAMPLE MONTHLY POSITION':'MONTHLY POSITION'}</p>
       <div className="journal-metrics">
         <div><span>Monthly budget</span><strong>{budgetLoading?'Loading…':budgetError?'Unavailable':monthlyBudget===null?'Not set':money(monthlyBudget)}</strong><button className="text-button" onClick={()=>onNavigate('Budgets')}>Manage budget ↗</button></div>
         <div><span>Budget remaining</span><strong className={remaining<0?'negative':''}>{loading||error||remaining===null?'—':money(remaining)}</strong><small>{loading||error?'Spending unavailable':remaining===null?'Set your monthly limit':remaining<0?'Over budget':'Available within your limit'}</small></div>
-        <div><span>{sample?'Actual spending':'Transactions this month'}</span><strong>{loading||error?'—':sample?money(totalSpent):currentMonthTransactions.length}</strong><small>{sample?'No transactions recorded':'Recorded expenses'}</small></div>
+        <div><span>Transactions this month</span><strong>{loading||error?'—':currentMonthTransactions.length}</strong><small>{demoMode?'Sample expenses':'Recorded expenses'}</small></div>
       </div>
     </section>
     <section className="journal-section" aria-labelledby="allocation-heading">

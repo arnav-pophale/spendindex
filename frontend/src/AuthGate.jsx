@@ -63,6 +63,11 @@ function AuthForm({ onLogin, theme, onThemeToggle, initialAction, onLinkDone }) 
     <div className="auth-links">
       {mode === "login" ? <><button className="small-button" disabled={busy} type="button" onClick={()=>changeMode("register")}>New here? Create an account</button><button className="text-button" disabled={busy} type="button" onClick={()=>changeMode("forgot")}>Forgot password?</button><button className="text-button" disabled={busy} type="button" onClick={()=>changeMode("resend")}>Resend verification email</button></> : <button className="small-button" disabled={busy} type="button" onClick={()=>changeMode("login")}>Back to sign in</button>}
     </div>
+    {mode === "login" && <div className="auth-demo-entry">
+      <p className="eyebrow">Explore before you sign up</p>
+      <p>Discover six months of sample financial activity. No account required.</p>
+      <a className="add-button demo-link" href="/demo">Explore Demo Mode ↗</a>
+    </div>}
     <small className="auth-disclaimer">Portfolio project. Use sample financial data; do not enter bank credentials or sensitive financial information.</small>
   </section></div>;
 }

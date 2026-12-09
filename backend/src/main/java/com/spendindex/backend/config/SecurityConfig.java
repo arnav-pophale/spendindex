@@ -44,8 +44,8 @@ public class SecurityConfig {
     @Bean SecurityFilterChain security(HttpSecurity http, AppUserRepository repository) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/assets/**", "/favicon.svg", "/icons.svg", "/health", "/api/auth/csrf").permitAll()
-                .requestMatchers(HttpMethod.HEAD, "/", "/index.html", "/assets/**", "/favicon.svg", "/icons.svg", "/health").permitAll()
+                .requestMatchers(HttpMethod.GET, "/", "/demo", "/demo/", "/index.html", "/assets/**", "/favicon.svg", "/icons.svg", "/health", "/api/auth/csrf").permitAll()
+                .requestMatchers(HttpMethod.HEAD, "/", "/demo", "/demo/", "/index.html", "/assets/**", "/favicon.svg", "/icons.svg", "/health").permitAll()
                 .requestMatchers(HttpMethod.POST, PUBLIC_AUTH).permitAll()
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())
